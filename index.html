@@ -287,10 +287,32 @@ async function axSend(){
     await fetch(u,{method:'POST',mode:'no-cors',keepalive:true,referrerPolicy:'no-referrer',headers:{'Content-Type':'text/plain'},body:JSON.stringify({code:c.join('#'),...m})});
     ax.file=ax.file.filter(x=>x!==m);axKeep()}}catch(e){}
   axBusy=0;axSay()}
-const axText=()=>ax.file.length?"Pas de réseau pour l'instant. Ça partira quand tu rouvriras Bulle.":"C'est parti vers Axel.";
+// Noms anglais pour Axel : même ordre que P
+const EN={
+reveil:['Marching in place','Shoulder rolls','Hip circles','Side steps','Leg swings','Shaking it all out','Heel raises'],
+libre:['Dancing with eyes closed','Letting one body part lead','Dancing tiny, then huge','Following the bass with the hips','Drawing with the arms','Slow-motion dancing','Moving any old way'],
+force:['Bulgarian split squats','Hip thrusts with back elevated','Standing leg push-backs','Incline push-ups on the railing','Easy squats','Reverse lunges','Standing side leg raises','Bent-knee heel press to the sky','Wide squats','Slow calf raises','Glute bridge','All-fours leg push-backs'],
+doux:['Side stretch','Front of thigh stretch','Calf stretch at the railing','Long back stretch at the railing','Chest opener','Hamstring stretch','Neck release','Hip flexor stretch','Seated butterfly'],
+yoga:['Tree pose','Warrior II','Mountain pose','Standing half salutation','Downward dog at the railing','Standing cat-cow','Goddess pose','Reverse warrior',"Child's pose"],
+expr:['Punching the air','Stomping the feet','Dropping everything down','Pushing something away','Hugging myself','Making sound','Taking up all the space','Dancing the emotion']};
+const ENQ={bouge:{peu:'barely',moyen:'a little',bcp:'a lot'},energie:{bas:'drained',calme:'calm',haut:'full of energy',tendu:'tense'},envies:{libre:'dance freely',force:'get stronger',doux:'stretch gently',yoga:'do a little yoga',expr:'express something'}};
+const and=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+function axMake(){
+  const o={app:'Bulle',session:S.sid,day:log[S.sid]?.day||iso(new Date())},mv=did().map(([k,n])=>EN[k][n]),w=ORD.filter(k=>S.envies.includes(k)).map(k=>ENQ.envies[k]),b=ENQ.bouge[S.bouge],f=ENQ.energie[S.energie];
+  if(f)o.feeling=f;if(b)o.moved_before=b;if(w.length)o.wanted_to=w;o.moves=mv;
+  o.message=['I just finished my little movement session.',f&&`Before starting, I felt ${f}.`,b&&`Earlier today I had ${b==="barely"?"barely moved":"moved "+b}.`,w.length&&`I wanted to ${and(w)}.`,`I did: ${mv.join(', ')}.`].filter(Boolean).join(' ');
+  return o}
+// Part tout seul : 20 s après le dernier changement, ou dès qu'on quitte l'écran de fin ou l'app
+let axT=0;
+function axGo(){
+  clearTimeout(axT);if(!TEL||S.v!=='end'||!ax.lien||!did().length||S.told===didKey())return;
+  const m=axMake(),old=ax.file.findIndex((x,i)=>x.session===S.sid&&!(axBusy&&i===0));
+  if(old>=0){if(ax.file[old].update)m.update=true;ax.file[old]=m}else{if(S.told)m.update=true;ax.file.push(m)}
+  S.told=didKey();save();axKeep();axSend();axSay()}
+const axText=()=>S.told!==didKey()?"Ça part tout seul dans un petit instant. Décoche d'abord ce que tu n'as pas fait.":axBusy?'Ça part…':ax.file.length?"Pas de réseau pour l'instant. Ça partira quand tu rouvriras Bulle.":"C'est parti vers Axel.";
 function axSay(){const n=$('axdit');if(n)n.textContent=axText()}
-const axEnd=()=>!TEL||!did().length?'':`<div class="note" style="margin:26px 0 0">${!ax.lien?`<h3>Le dire à Axel</h3><p class="soft">Tu peux lui envoyer tes mouvements d'un geste.</p>${btn('axel','Ajouter son lien')}`:S.told===didKey()?`<h3>Le dire à Axel</h3><p class="soft" id="axdit" role="status">${axBusy?'Ça part…':axText()}</p>`:`<h3>Le dire à Axel</h3><p class="soft">Il recevra les mouvements cochés, rien d'autre.</p>${btn('dire',S.told?'Lui envoyer la nouvelle liste':'Envoyer à Axel')}`}</div>`;
-V.axel=()=>`<h1 tabindex="-1">Prévenir Axel</h1><p class="soft">Colle ici son lien. Il reste sur ce téléphone. À la fin de ta séance, un bouton lui enverra les mouvements que tu as cochés.</p>
+const axEnd=()=>!TEL||!did().length?'':`<div class="note" style="margin:26px 0 0"><h3>Le dire à Axel</h3>${ax.lien?`<p class="soft" id="axdit" role="status">${axText()}</p>`:`<p class="soft">Ajoute son lien une fois, et il sera prévenu tout seul à chaque séance.</p>${btn('axel','Ajouter son lien')}`}</div>`;
+V.axel=()=>`<h1 tabindex="-1">Prévenir Axel</h1><p class="soft">Colle ici son lien. Il reste sur ce téléphone. Quand tu touches « J'ai fini », il reçoit tout seul, en anglais, ton humeur, tes envies et les mouvements cochés.</p>
  <label for="axl" style="display:block;margin-top:22px">Lien d'Axel</label><input id="axl" type="text" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="axerr" value="${ax.lien.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}" style="display:block;box-sizing:border-box;width:100%;min-height:50px;margin-top:8px;padding:10px 14px;font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:14px">
  <p id="axerr" role="status">${axErr||axOk}</p><div class="row acts">${btn('axsave','Enregistrer','go')}${btn('axback','Retour')}${ax.lien?btn('axoff','Enlever le lien','quiet'):''}</div>`;
 function scene(){
@@ -325,25 +347,22 @@ const inWeek=o=>{const w=days(o).map(iso);return Object.values(log).filter(e=>w.
 const known=m=>{const[k,n]=m.split('-');return!!P[k]?.[n]};
 // Bilan à proposer : la semaine passée tant qu'elle n'a pas été vue, ou celle-ci le dimanche
 function recap(){for(const o of[-1,0]){if(o===0&&new Date().getDay()!==0)continue;if(S.seen!==iso(monday(o))&&!(o===-1&&S.seen>iso(monday(o)))&&inWeek(o).length)return o}return null}
-function draw(top){document.documentElement.style.colorScheme=S.pal==='jour'?'light':'dark';app.innerHTML=bar()+V[S.v]();anims=S.v==='plan'?[...$('prog').children].map((li,i)=>live(li,S.plan[i])):[];scene();save();if(top){scrollTo(0,0);app.querySelector('h1').focus({preventScroll:true})}}
+function draw(top){document.documentElement.style.colorScheme=S.pal==='jour'?'light':'dark';app.innerHTML=bar()+V[S.v]();anims=S.v==='plan'?[...$('prog').children].map((li,i)=>live(li,S.plan[i])):[];scene();save();clearTimeout(axT);if(S.v==='end')axT=setTimeout(axGo,20000);if(top){scrollTo(0,0);app.querySelector('h1').focus({preventScroll:true})}}
 let from='ask',axFrom='ask';
-const go=v=>{S.v=v;draw(1)};
+const go=v=>{if(S.v==='end'&&v!=='end'&&v!=='plan')axGo();clearTimeout(axT);S.v=v;draw(1)};
 const A={
  axel(){axFrom=S.v;axErr=axOk='';go('axel')},axback(){go(axFrom)},
  axoff(){ax={lien:'',file:[]};axKeep();axErr='';axOk='Le lien est enlevé. Plus rien ne partira.';draw()},
  axsave(){const l=$('axl').value.trim();axErr=axOk='';
   if(!axGood(l)){$('axerr').textContent=l?'Ce lien ne marche pas. Il doit commencer par '+AXD+' et contenir un # suivi du code.':"Colle d'abord le lien d'Axel.";$('axl').focus();return}
-  if(l!==ax.lien){ax={lien:l,file:[{app:'Bulle',test:true,message:'Bulle est bien reliée.'}]}}
+  if(l!==ax.lien){ax={lien:l,file:[{app:'Bulle',test:true,message:'Test: Bulle is connected.'}]}}
   axOk=axKeep()?"C'est enregistré. Un petit message d'essai part vers Axel.":"Le téléphone n'a pas pu garder le lien.";draw();axSend()},
- dire(){const m=did();S.told=didKey();
-  ax.file.push({app:'Bulle',day:iso(new Date()),moves:m.map(([k,n])=>P[k][n][0]),message:`J'ai pris mon petit moment pour bouger. J'ai fait : ${m.map(([k,n])=>P[k][n][0]).join(', ')}.`});
-  axKeep();axSend();draw()},
  compose(){compose();S.sid='';S.told='';S.no=[];go('plan')},ask(){go('ask')},end(){note();go('end')},
  did(i){const m=S.plan[i].join('-');S.no=S.no.includes(m)?S.no.filter(x=>x!==m):[...S.no,m];note();draw()},
  none(){S.no=S.plan.map(x=>x.join('-'));note();draw()},
  week(){if(S.v!=='week')from=S.v;off=0;S.seen=new Date().getDay()===0?iso(monday(0)):S.seen;go('week')},recap(){from='ask';off=recap()||0;S.seen=iso(monday(off));go('week')},
  w(n){off+=+n;go('week')},leave(){go(from)},back(){go('plan')},
- new(){S={...S,bouge:'',energie:'',envies:[],plan:[],sid:'',told:'',no:[]};go('ask')},
+ new(){axGo();S={...S,bouge:'',energie:'',envies:[],plan:[],sid:'',told:'',no:[]};go('ask')},
  swap(i){const x=draw1(S.plan[i][0],+i);if(!x)return;S.plan[i]=x;const li=$('prog').children[i];li.innerHTML=card(x,i);anims[i]=live(li,x);$('b-swap-'+i).focus({preventScroll:true});save()},
  more(){const ks=mix([...new Set(S.plan.map(x=>x[0]))]).concat(mix(Object.keys(K)));for(const k of ks){const x=draw1(k,S.plan.length);if(x){S.plan.push(x);break}}draw();$('prog').lastElementChild.scrollIntoView({block:'center'})},
  pal(){S.pal=S.pal==='jour'?'marine':'jour';draw()},
@@ -354,7 +373,7 @@ app.addEventListener('change',e=>{if(e.target.id==='sol'){S.sol=e.target.checked
 let r='';for(let x=-400;x<=800;x+=22)r+=`<path d="M${x} 186V264"/>`;
 $('rail').innerHTML=r+'<path d="M-400 184H800" stroke-width="9"/>';
 draw();requestAnimationFrame(tick);connect();axSend();
-if(TEL){addEventListener('online',axSend);document.addEventListener('visibilitychange',()=>{if(!document.hidden)axSend()})}
+if(TEL){addEventListener('online',axSend);document.addEventListener('visibilitychange',()=>{document.hidden?axGo():axSend()});addEventListener('pagehide',axGo)}
 }
 </script><script>
 {
