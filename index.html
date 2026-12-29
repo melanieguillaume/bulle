@@ -73,6 +73,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 .txt p{margin:4px 0 10px;color:var(--soft);font-size:15.5px;line-height:1.4}
 .txt button{margin-top:auto;min-height:44px;font-size:15px;padding:8px 14px 8px 11px;display:flex;gap:8px;align-items:center}
 .txt svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pick{grid-column:1/-1;padding:14px 16px 18px;border-top:1.5px solid var(--line)}.pick h3{margin:0 0 12px;outline:0}.pick button{min-height:44px}#plus .pick{background:var(--card);border:0;border-radius:22px;margin-top:12px}
 #pals{display:flex;align-items:center;gap:8px;margin:-6px 0 24px}#pals b{flex:1;display:flex;align-items:center;gap:10px;font:700 19px/1.1 Gabarito,Figtree,sans-serif}#pals b svg{width:44px;height:44px;border-radius:11px;flex:none}
 #pals button{width:46px;height:46px;padding:0;flex:none;display:grid;place-items:center}#pals button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .note{background:var(--card);border-radius:22px;padding:16px 18px;margin:0 0 26px}.note button{margin-top:12px}
@@ -106,8 +107,10 @@ input{width:24px;height:24px;flex:none;accent-color:var(--ink)}
 <script>window.BULLE_TEL=1</script>
 <script>
 {
-const K={reveil:'Se réveiller',libre:'Danser, être libre',force:'Me renforcer',doux:"M'étirer en douceur",yoga:'Quelques mouvements de yoga',expr:'Exprimer quelque chose'};
-const TILE={reveil:'ta',libre:'tc',force:'tb',doux:'tc',yoga:'ta',expr:'tb'};
+const K={reveil:'Se réveiller',libre:'Danser, être libre',force:'Me renforcer',doux:"M'étirer en douceur",yoga:'Quelques mouvements de yoga',expr:'Exprimer quelque chose',cardio:'Un peu de cardio'};
+const TILE={reveil:'ta',libre:'tc',force:'tb',doux:'tc',yoga:'ta',expr:'tb',cardio:'ta'};
+// Types proposés quand on demande un autre mouvement
+const TY=[['force','Renforcement'],['cardio','Cardio'],['yoga','Yoga'],['doux','Étirements'],['libre','Danse'],['expr','Expression'],['reveil','Échauffement']];
 
 // [nom, comment faire, drapeaux] : d = plus exigeant, s = au sol
 const P={
@@ -116,7 +119,8 @@ libre:[["Danser les yeux fermés","Ou mi-clos, pieds bien ancrés. Suis juste un
 force:[["Fentes bulgares","Un pied posé derrière toi sur un appui bas et stable. Descends un peu, remonte, puis change de jambe.","d"],["Hip thrust, dos surélevé","Haut du dos contre un appui solide, pieds au sol. Pousse le bassin vers le haut et serre les fessiers.","d"],["Jambe vers l'arrière","Mains sur le rail, pousse une jambe tendue derrière toi sans cambrer. Change de côté."],["Pompes penchées sur le rail","Mains sur le rail s'il est bien solide, corps en planche. Plus ton corps est vertical, plus c'est facile.","d"],["Squats tranquilles","Comme pour t'asseoir sur une chaise. La profondeur qui te va."],["Fentes arrière","Un pas derrière, descends un peu, reviens. Alterne.","d"],["Jambe sur le côté","Une main sur le rail, lève la jambe sur le côté sans pencher le buste."],["Talon vers le ciel","Genou plié, pousse le talon vers l'arrière et vers le haut."],["Squat large","Pieds écartés, pointes vers l'extérieur. Descends, reste un instant, remonte."],["Montées sur pointes","Monte en deux temps, descends en quatre."],["Pont au sol","Sur le dos, genoux pliés, soulève le bassin.","s"],["Quatre pattes, jambe arrière","Pousse un talon loin derrière, puis l'autre.","s"]],
 doux:[["S'étirer sur le côté","Un bras au-dessus de la tête, penche-toi. Respire, puis change."],["Avant de la cuisse","Une main sur le rail, attrape ta cheville derrière toi, genoux proches."],["Mollets contre le rail","Mains sur le rail, une jambe loin derrière, talon au sol."],["Dos long","Mains sur le rail, recule les pieds et laisse descendre le buste."],["Ouvrir la poitrine","Mains croisées dans le dos, épaules basses, regard au loin."],["Arrière de la cuisse","Un talon devant toi, jambe tendue, penche un peu le buste."],["Relâcher la nuque","Oreille vers l'épaule, sans forcer. Quelques respirations par côté."],["Avant de la hanche","Un grand pas en arrière, bassin rentré, buste haut."],["Papillon assis","Plantes de pieds ensemble, laisse tomber les genoux.","s"]],
 yoga:[["L'arbre","Un pied contre la cheville ou le mollet. Une main sur le rail si ça bouge."],["Guerrier II","Pieds écartés, genou avant plié, bras ouverts, regard au loin."],["La montagne","Debout, pieds ancrés. Les bras montent à l'inspire, descendent à l'expire."],["Demi-salutation debout","Bras au ciel, penche-toi genoux pliés, dos long, remonte."],["Chien tête en bas au rail","Mains sur le rail, hanches en arrière, dos allongé."],["Chat-vache debout","Mains sur les cuisses. Arrondis le dos, puis creuse-le doucement."],["La déesse","Pieds larges, genoux pliés, bras en cactus. Sens la force des jambes.","d"],["Guerrier inversé","Depuis le guerrier II, le bras avant monte et s'étire vers l'arrière."],["Posture de l'enfant","Fesses vers les talons, front au sol, bras devant.","s"]],
-expr:[["Frapper l'air","De petits coups de poing devant toi, en soufflant fort."],["Taper des pieds","Ancre-toi. Fais sentir au sol que tu es là."],["Tout lâcher vers le bas","Monte les bras, puis laisse tout retomber en soupirant."],["Pousser quelque chose","Mains devant, repousse lentement ce dont tu ne veux plus."],["Se prendre dans les bras","Enveloppe-toi et balance-toi doucement."],["Faire du son","Un soupir, un grognement, un chant. Comme ça vient."],["Prendre toute la place","Bras ouverts, poitrine ouverte, reste là quelques respirations."],["Danser l'émotion","Donne-lui un geste, répète-le, laisse-le changer."]]};
+expr:[["Frapper l'air","De petits coups de poing devant toi, en soufflant fort."],["Taper des pieds","Ancre-toi. Fais sentir au sol que tu es là."],["Tout lâcher vers le bas","Monte les bras, puis laisse tout retomber en soupirant."],["Pousser quelque chose","Mains devant, repousse lentement ce dont tu ne veux plus."],["Se prendre dans les bras","Enveloppe-toi et balance-toi doucement."],["Faire du son","Un soupir, un grognement, un chant. Comme ça vient."],["Prendre toute la place","Bras ouverts, poitrine ouverte, reste là quelques respirations."],["Danser l'émotion","Donne-lui un geste, répète-le, laisse-le changer."]],
+cardio:[["Genoux hauts","Un genou puis l'autre, un peu plus vite que la marche. Les bras suivent."],["Étoile sans sauter","Un pied s'écarte, les bras montent, puis tu reviens. Alterne les côtés."],["Talons-fesses","Ramène un talon vers les fesses, puis l'autre, en rythme."],["Pas du patineur","De grands pas d'un côté à l'autre, genoux souples, comme sur la glace."],["Petite course sur place","À ton allure, les pieds près du sol."],["Corde à sauter imaginaire","De petits rebonds, ou juste les talons qui se lèvent.","d"],["Genou vers le coude","Bras en l'air, un genou monte et le coude opposé vient vers lui. Alterne."],["Grimpeur au rail","Mains sur le rail s'il est bien solide, corps penché. Un genou avance, puis l'autre.","d"],["Squat et bras au ciel","Descends un peu, puis remonte en envoyant les bras vers le haut.","d"]]};
 
 // Dessins : même ordre que P. Chaque mouvement va d'une pose A à une pose B.
 // Angles en degrés : 0 = bas, 90 = droite, 180 = haut. o = bassin, t = dos, h = tête, a/b = bras proche/loin, l/k = jambe proche/loin.
@@ -183,9 +187,19 @@ C({o:[-5,-35],l:[11,-2,1,90],k:[-14,-2,1,85],a:[5,125],b:[5,125]},{o:[3,-35],t:1
 F({o:[-4,-38],t:174,a:[35,-105],b:[-35,105]},{o:[4,-38],t:186}),
 C({a:[30,125],b:[25,120],w:'M17 -90a9 9 0 0 1 4 9M23 -96a17 17 0 0 1 7 16'},{t:186,h:206}),
 F({o:[0,-36],l:[16,-2,1],k:[-16,-2,-1],a:[35,-70],b:[-35,70]},{a:[112,118],b:[-112,-118]}),
-F({o:[-4,-36],t:172,a:[40,-60],b:[-120,-160]},{o:[4,-36],t:188,a:[120,160],b:[-40,60]})]};
+F({o:[-4,-36],t:172,a:[40,-60],b:[-120,-160]},{o:[4,-36],t:188,a:[120,160],b:[-40,60]})],
+cardio:[
+C({l:[0,-2,1,90],k:[16,-24,1,75],a:[-40,30],b:[40,110]},{l:[16,-24,1,75],k:[0,-2,1,90],a:[40,110],b:[-40,30]}),
+F({},{o:[0,-36],l:[19,-2,1],k:[-19,-2,-1],a:[140,155],b:[-140,-155]}),
+C({l:[0,-2,1,90],k:[-6,-118],a:[-30,40],b:[35,105]},{l:[-6,-118],k:[0,-2,1,90],a:[35,105],b:[-30,40]}),
+F({o:[-11,-32],t:172,l:[14,-6,1],k:[-19,-2,-1],a:[70,60],b:[-20,40]},{o:[11,-32],t:188,l:[19,-2,1],k:[-14,-6,-1],a:[20,-40],b:[-70,-60]}),
+C({o:[0,-39],t:172,l:[2,-2,1,90],k:[-14,-15,1,45],a:[-45,35],b:[35,120]},{l:[-14,-15,1,45],k:[2,-2,1,90],a:[35,120],b:[-45,35]}),
+F({o:[0,-38],a:[25,75],b:[-25,-75],w:'M27 -58C40 -122 -40 -122 -27 -58'},{o:[0,-45],l:[7,-8,1],k:[-7,-8,-1]}),
+F({a:[150,170],b:[-150,-170]},{t:188,h:192,l:[9,-23,1],b:[-52,150]}),
+C({...RAIL(22),o:[-13.9,-36.2],t:148,l:[-34,-4,1,75],k:[-1,-20,1,60]},{l:[-1,-20,1,60],k:[-34,-4,1,75]}),
+C({o:[-13,-22],t:150,h:162,a:[40,60],b:[40,60]},{o:[0,-40],t:180,h:180,a:[168,176],b:[164,172]})]};
 // Zones du corps de chaque mouvement, même ordre que P
-const Z={reveil:'J E H J JH L J',libre:'L L LJ LH LE LQ L',force:'JF F F PE JF JF HF F JF J F FD',doux:'D J J D PE J N H H',yoga:'QJ JH S DJ DE D JF JD D',expr:'EL JL DL EL L SL PL L'};
+const Z={reveil:'J E H J JH L J',libre:'L L LJ LH LE LQ L',force:'JF F F PE JF JF HF F JF J F FD',doux:'D J J D PE J N H H',yoga:'QJ JH S DJ DE D JF JD D',expr:'EL JL DL EL L SL PL L',cardio:'JS JES JFS JHS JS JS JHE PJS JFS'};
 for(const k in Z)Z[k]=Z[k].split(' ');
 const ZN={J:['Jambes','tes jambes'],F:['Fessiers','tes fessiers'],H:['Hanches','tes hanches'],D:['Dos','ton dos'],E:['Épaules et bras','tes épaules et tes bras'],P:['Poitrine','ta poitrine'],N:['Nuque','ta nuque'],Q:['Équilibre','ton équilibre'],S:['Souffle','ton souffle'],L:['Lâcher-prise']};
 const mixv=(a,b,e)=>typeof a==='number'?a+(b-a)*e:Array.isArray(a)?a.map((v,i)=>mixv(v,b[i],e)):a;
@@ -247,8 +261,12 @@ function compose(){
 const btn=(a,t,c='',x='')=>`<button id="b-${a.replace(/:/g,'-')}" data-a="${a}" class="${c}" ${x}>${t}</button>`;
 const chip=(a,t,on)=>btn(a,t,'',`aria-pressed="${!!on}"`);
 const DICE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3c5 0 7 10 12 10h3M3 17h3c2 0 3.500-1.500 4.800-3.600M13.500 10C14.800 8 16 7 18 7h3M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>';
-const card=([k,n],i)=>`<svg class="pic" style="background:var(--${TILE[k]})" viewBox="${box(M[k][n])}" aria-hidden="true"></svg><div class="txt"><h3>${P[k][n][0]}</h3><p>${P[k][n][1]}</p>${btn('swap:'+i,DICE+'Un autre','',`aria-label="Remplacer ${P[k][n][0]} par un autre mouvement"`)}</div>`;
+const card=([k,n],i)=>`<svg class="pic" style="background:var(--${TILE[k]})" viewBox="${box(M[k][n])}" aria-hidden="true"></svg><div class="txt"><h3>${P[k][n][0]}</h3><p>${P[k][n][1]}</p>${btn('swap:'+i,DICE+'Un autre','',`aria-expanded="false" aria-label="Remplacer ${P[k][n][0]} par un autre mouvement"`)}</div>`;
 const live=(li,[k,n])=>puppet(li.querySelector('.pic'),M[k][n],`color-mix(in srgb,var(--tk) 62%,var(--${TILE[k]}))`);
+let pick=null;
+const ask4=i=>`<div class="pick" role="group" aria-label="Type de mouvement"><h3 id="pickt" tabindex="-1">Tu veux quel type de mouvement ?</h3><div class="row">${TY.filter(([k])=>free(k,i).length).map(([k,l])=>btn(`pick:${k}`,l)).join('')}${btn('pick:','Surprends-moi')}</div></div>`;
+function unpick(){app.querySelector('.pick')?.remove();app.querySelectorAll('[aria-expanded=true]').forEach(b=>b.setAttribute('aria-expanded','false'));pick=null}
+function askType(i,host){const same=pick===i;unpick();if(same)return;pick=i;host.insertAdjacentHTML('beforeend',ask4(i==='new'?S.plan.length:i));$(i==='new'?'b-more':'b-swap-'+i).setAttribute('aria-expanded','true');$('pickt').focus({preventScroll:true});host.querySelector('.pick').scrollIntoView({block:'nearest'})}
 const V={
 week:()=>{
   const e=inWeek(off),w=days(off),c={},today=iso(new Date()),f=d=>d.toLocaleDateString('fr-FR',{day:'numeric',month:'long'}),mv=new Set();
@@ -267,8 +285,8 @@ ask:()=>`${recap()!=null?`<div class="note"><h3>${recap()?'Ta semaine passée es
  <label for="sol"><input type="checkbox" id="sol" ${S.sol?'checked':''}>Il fait assez chaud pour aller au sol</label>
  <div class="row acts">${btn('compose','Voir mon programme','go')}${TEL?btn('axel','Prévenir Axel : réglage','quiet'):''}</div>`,
 plan:()=>`<h1 tabindex="-1">Ton programme du jour</h1><p class="soft">Dans l'ordre que tu veux, le temps de tes trois chansons. Prends ce qui te parle, laisse le reste.</p>
- <ul id="prog">${S.plan.map((x,i)=>`<li>${card(x,i)}</li>`).join('')}</ul>
- <div class="row acts">${btn('end',"J'ai fini",'go')}${btn('more','Ajouter un mouvement')}${btn('compose','Tout changer')}${btn('ask','Revenir aux questions','quiet')}</div><p class="soft">Si le balcon est mouillé ou gelé, garde les deux pieds au sol.</p>`,
+ <ul id="prog">${S.plan.map((x,i)=>`<li>${card(x,i)}</li>`).join('')}</ul><div id="plus"></div>
+ <div class="row acts">${btn('end',"J'ai fini",'go')}${btn('more','Ajouter un mouvement','','aria-expanded="false"')}${btn('compose','Tout changer')}${btn('ask','Revenir aux questions','quiet')}</div><p class="soft">Si le balcon est mouillé ou gelé, garde les deux pieds au sol.</p>`,
 end:()=>`<h1 tabindex="-1">C'était ton petit moment.</h1><p>Une chanson ou trois, c'est pareil. Prends une grande respiration et regarde un peu dehors avant de rentrer.</p>
  <h2>Ce que tu as fait</h2><p class="soft" style="margin:0 0 12px">C'est noté pour ta semaine. Touche un mouvement pour l'enlever.</p><div class="row">${S.plan.map((x,i)=>chip('did:'+i,P[x[0]][x[1]][0],!S.no.includes(x.join('-')))).join('')}</div>${axEnd()}
  <div class="row acts">${btn('week','Voir ma semaine','go').replace('b-week','b-week2')}${btn('back','Encore un peu')}${btn('none','Ne rien noter')}${btn('new','Revenir au début','quiet')}</div>`};
@@ -294,7 +312,8 @@ libre:['Dancing with eyes closed','Letting one body part lead','Dancing tiny, th
 force:['Bulgarian split squats','Hip thrusts with back elevated','Standing leg push-backs','Incline push-ups on the railing','Easy squats','Reverse lunges','Standing side leg raises','Bent-knee heel press to the sky','Wide squats','Slow calf raises','Glute bridge','All-fours leg push-backs'],
 doux:['Side stretch','Front of thigh stretch','Calf stretch at the railing','Long back stretch at the railing','Chest opener','Hamstring stretch','Neck release','Hip flexor stretch','Seated butterfly'],
 yoga:['Tree pose','Warrior II','Mountain pose','Standing half salutation','Downward dog at the railing','Standing cat-cow','Goddess pose','Reverse warrior',"Child's pose"],
-expr:['Punching the air','Stomping the feet','Dropping everything down','Pushing something away','Hugging myself','Making sound','Taking up all the space','Dancing the emotion']};
+expr:['Punching the air','Stomping the feet','Dropping everything down','Pushing something away','Hugging myself','Making sound','Taking up all the space','Dancing the emotion'],
+cardio:['High knees','Step-out star jacks','Butt kicks','Skater steps','Light jog in place','Imaginary jump rope','Knee to elbow','Mountain climbers at the railing','Squat and reach']};
 const ENQ={bouge:{peu:'barely',moyen:'a little',bcp:'a lot'},energie:{bas:'drained',calme:'calm',haut:'full of energy',tendu:'tense'},envies:{libre:'dance freely',force:'get stronger',doux:'stretch gently',yoga:'do a little yoga',expr:'express something'}};
 const and=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
 function axMake(){
@@ -347,7 +366,7 @@ const inWeek=o=>{const w=days(o).map(iso);return Object.values(log).filter(e=>w.
 const known=m=>{const[k,n]=m.split('-');return!!P[k]?.[n]};
 // Bilan à proposer : la semaine passée tant qu'elle n'a pas été vue, ou celle-ci le dimanche
 function recap(){for(const o of[-1,0]){if(o===0&&new Date().getDay()!==0)continue;if(S.seen!==iso(monday(o))&&!(o===-1&&S.seen>iso(monday(o)))&&inWeek(o).length)return o}return null}
-function draw(top){document.documentElement.style.colorScheme=S.pal==='jour'?'light':'dark';app.innerHTML=bar()+V[S.v]();anims=S.v==='plan'?[...$('prog').children].map((li,i)=>live(li,S.plan[i])):[];scene();save();clearTimeout(axT);if(S.v==='end')axT=setTimeout(axGo,20000);if(top){scrollTo(0,0);app.querySelector('h1').focus({preventScroll:true})}}
+function draw(top){pick=null;document.documentElement.style.colorScheme=S.pal==='jour'?'light':'dark';app.innerHTML=bar()+V[S.v]();anims=S.v==='plan'?[...$('prog').children].map((li,i)=>live(li,S.plan[i])):[];scene();save();clearTimeout(axT);if(S.v==='end')axT=setTimeout(axGo,20000);if(top){scrollTo(0,0);app.querySelector('h1').focus({preventScroll:true})}}
 let from='ask',axFrom='ask';
 const go=v=>{if(S.v==='end'&&v!=='end'&&v!=='plan')axGo();clearTimeout(axT);S.v=v;draw(1)};
 const A={
@@ -363,8 +382,11 @@ const A={
  week(){if(S.v!=='week')from=S.v;off=0;S.seen=new Date().getDay()===0?iso(monday(0)):S.seen;go('week')},recap(){from='ask';off=recap()||0;S.seen=iso(monday(off));go('week')},
  w(n){off+=+n;go('week')},leave(){go(from)},back(){go('plan')},
  new(){axGo();S={...S,bouge:'',energie:'',envies:[],plan:[],sid:'',told:'',no:[]};go('ask')},
- swap(i){const x=draw1(S.plan[i][0],+i);if(!x)return;S.plan[i]=x;const li=$('prog').children[i];li.innerHTML=card(x,i);anims[i]=live(li,x);$('b-swap-'+i).focus({preventScroll:true});save()},
- more(){const ks=mix([...new Set(S.plan.map(x=>x[0]))]).concat(mix(Object.keys(K)));for(const k of ks){const x=draw1(k,S.plan.length);if(x){S.plan.push(x);break}}draw();$('prog').lastElementChild.scrollIntoView({block:'center'})},
+ swap(i){askType(+i,$('prog').children[i])},
+ more(){askType('new',$('plus'))},
+ pick(k){const i=pick,at=i==='new'?S.plan.length:i,x=k?draw1(k,at):mix(TY.map(t=>t[0])).map(t=>draw1(t,at)).find(Boolean);if(i==null||!x)return;unpick();S.plan[at]=x;save();
+  let li=$('prog').children[at];if(!li){li=document.createElement('li');$('prog').append(li)}
+  li.innerHTML=card(x,at);anims[at]=live(li,x);$('b-swap-'+at).focus({preventScroll:true});li.scrollIntoView({block:i==='new'?'center':'nearest'})},
  pal(){S.pal=S.pal==='jour'?'marine':'jour';draw()},
  bouge(v){S.bouge=S.bouge===v?'':v;draw()},energie(v){S.energie=S.energie===v?'':v;draw()},
  envies(v){S.envies=S.envies.includes(v)?S.envies.filter(x=>x!==v):[...S.envies,v].slice(-3);draw()}};
