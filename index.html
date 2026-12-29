@@ -236,7 +236,7 @@ let last=0;
 function tick(t){requestAnimationFrame(tick);if(still.matches||t-last<30)return;last=t;const e=wave(t);for(const f of anims){const r=f.svg.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight)f(e)}}
 
 const Q=[["bouge","Aujourd'hui, j'ai bougé",[["peu","Presque pas"],["moyen","Un peu"],["bcp","Beaucoup"]]],["energie","Je me sens",[["bas","À plat"],["calme","Tranquille"],["haut","Avec de l'énergie"],["tendu","Avec des tensions"]]]];
-const ORD=['libre','expr','force','yoga','doux'];
+const ORD=['libre','expr','cardio','force','yoga','doux'];
 const app=document.getElementById('app'),$=i=>document.getElementById(i),day=()=>new Date().toDateString();
 let S={v:'ask',bouge:'',energie:'',envies:[],sol:false,sid:'',no:[],seen:'',pal:new Date().getHours()>=18||new Date().getHours()<7?'marine':'jour',plan:[],day:day()};
 try{const o=JSON.parse(localStorage.getItem('trois-chansons'));if(o){
@@ -255,8 +255,8 @@ function compose(){
   let e=ORD.filter(k=>S.envies.includes(k)),a;
   if(!e.length)e=[mix(gentle()?['doux','yoga']:S.energie==='tendu'?['expr','libre','doux']:['libre','force','yoga','expr'])[0]];
   if(e.length>=3)a=e.slice(0,3);
-  else if(e.length===2)a=e[0]==='force'?['reveil',...e]:[...e,['yoga','doux'].includes(e[1])?e[1]:'doux'];
-  else a={libre:['libre','libre','doux'],force:['reveil','force',S.energie==='haut'&&!gentle()?'force':'doux'],doux:['doux','doux','yoga'],yoga:['doux','yoga','yoga'],expr:['reveil','expr','doux']}[e[0]];
+  else if(e.length===2)a=['cardio','force'].includes(e[0])?['reveil',...e]:[...e,['yoga','doux'].includes(e[1])?e[1]:'doux'];
+  else a={libre:['libre','libre','doux'],force:['reveil','force',S.energie==='haut'&&!gentle()?'force':'doux'],doux:['doux','doux','yoga'],yoga:['doux','yoga','yoga'],expr:['reveil','expr','doux'],cardio:['reveil','cardio',S.energie==='haut'&&!gentle()?'cardio':'doux']}[e[0]];
   S.plan=[];for(const k of a)for(let j=0;j<2;j++){const x=draw1(k,S.plan.length);if(x)S.plan.push(x)}}
 const btn=(a,t,c='',x='')=>`<button id="b-${a.replace(/:/g,'-')}" data-a="${a}" class="${c}" ${x}>${t}</button>`;
 const chip=(a,t,on)=>btn(a,t,'',`aria-pressed="${!!on}"`);
@@ -314,7 +314,7 @@ doux:['Side stretch','Front of thigh stretch','Calf stretch at the railing','Lon
 yoga:['Tree pose','Warrior II','Mountain pose','Standing half salutation','Downward dog at the railing','Standing cat-cow','Goddess pose','Reverse warrior',"Child's pose"],
 expr:['Punching the air','Stomping the feet','Dropping everything down','Pushing something away','Hugging myself','Making sound','Taking up all the space','Dancing the emotion'],
 cardio:['High knees','Step-out star jacks','Butt kicks','Skater steps','Light jog in place','Imaginary jump rope','Knee to elbow','Mountain climbers at the railing','Squat and reach']};
-const ENQ={bouge:{peu:'barely',moyen:'a little',bcp:'a lot'},energie:{bas:'drained',calme:'calm',haut:'full of energy',tendu:'tense'},envies:{libre:'dance freely',force:'get stronger',doux:'stretch gently',yoga:'do a little yoga',expr:'express something'}};
+const ENQ={bouge:{peu:'barely',moyen:'a little',bcp:'a lot'},energie:{bas:'drained',calme:'calm',haut:'full of energy',tendu:'tense'},envies:{libre:'dance freely',force:'get stronger',doux:'stretch gently',yoga:'do a little yoga',expr:'express something',cardio:'do some cardio'}};
 const and=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
 function axMake(){
   const o={app:'Bulle',session:S.sid,day:log[S.sid]?.day||iso(new Date())},mv=did().map(([k,n])=>EN[k][n]),w=ORD.filter(k=>S.envies.includes(k)).map(k=>ENQ.envies[k]),b=ENQ.bouge[S.bouge],f=ENQ.energie[S.energie];

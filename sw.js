@@ -1,5 +1,5 @@
 // Garde Bulle utilisable sans connexion. Le numéro change à chaque nouvelle version.
-const CACHE='bulle-3339d4ef',FILES=["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/rond-192.png", "icons/rond-512.png", "fonts/figtree-0.woff2", "fonts/gabarito-1.woff2"];
+const CACHE='bulle-508a865b',FILES=["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/rond-192.png", "icons/rond-512.png", "fonts/figtree-0.woff2", "fonts/gabarito-1.woff2"];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('bulle-')&&x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
