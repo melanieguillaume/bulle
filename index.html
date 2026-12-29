@@ -74,6 +74,16 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 .txt button{margin-top:auto;min-height:44px;font-size:15px;padding:8px 14px 8px 11px;display:flex;gap:8px;align-items:center}
 .txt svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .pick{grid-column:1/-1;padding:14px 16px 18px;border-top:1.5px solid var(--line)}.pick h3{margin:0 0 12px;outline:0}.pick button{min-height:44px}#plus .pick{background:var(--card);border:0;border-radius:22px;margin-top:12px}
+#surp{margin:16px 0 4px}#surp button{display:flex;gap:10px;align-items:center;background:var(--card)}#surp svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hd{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:26px 0 8px}.hd h2{margin:0}.hd span{color:var(--soft);font-size:15px}.hd output{color:var(--soft);font-weight:600;white-space:nowrap}
+#mvt{-webkit-appearance:none;appearance:none;display:block;width:100%;height:46px;margin:0;background:none;cursor:pointer;touch-action:pan-y;--w:calc(17px + (100% - 34px)*var(--p))}
+#mvt::-webkit-slider-runnable-track{height:14px;border-radius:7px;background:linear-gradient(var(--go),var(--go)) 0/var(--w) 100% no-repeat,var(--card);box-shadow:inset 0 0 0 1.5px var(--line)}
+#mvt::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;margin-top:-10px;border-radius:50%;background:var(--go);border:4px solid var(--bg);box-shadow:0 0 0 1.5px var(--line)}
+#mvt::-moz-range-track{height:14px;border-radius:7px;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--line)}#mvt::-moz-range-progress{height:14px;border-radius:7px;background:var(--go)}#mvt::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--go);border:4px solid var(--bg)}
+#mvt.vide::-webkit-slider-runnable-track{background:var(--card)}#mvt.vide::-webkit-slider-thumb{background:var(--card)}#mvt.vide::-moz-range-progress{background:none}#mvt.vide::-moz-range-thumb{background:var(--card)}
+.ends{display:flex;justify-content:space-between;align-items:center;color:var(--soft);font-size:15px;min-height:44px;margin-top:-6px}.ends button{font-size:15px;padding:0 10px;min-height:44px}.ends button[hidden]{display:none}
+#pile{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:5px;padding:6px;margin-right:12px;border:2.5px solid var(--ink);border-radius:18px}#pile::after{content:'';position:absolute;right:-12px;top:50%;width:7px;height:24px;margin-top:-12px;border-radius:0 5px 5px 0;background:var(--ink)}
+#pile button{height:46px;min-height:0;padding:0;border:0;border-radius:9px;background:var(--card)}#pile button.on{background:var(--go)}
 #pals{display:flex;align-items:center;gap:8px;margin:-6px 0 24px}#pals b{flex:1;display:flex;align-items:center;gap:10px;font:700 19px/1.1 Gabarito,Figtree,sans-serif}#pals b svg{width:44px;height:44px;border-radius:11px;flex:none}
 #pals button{width:46px;height:46px;padding:0;flex:none;display:grid;place-items:center}#pals button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .note{background:var(--card);border-radius:22px;padding:16px 18px;margin:0 0 26px}.note button{margin-top:12px}
@@ -107,7 +117,7 @@ input{width:24px;height:24px;flex:none;accent-color:var(--ink)}
 <script>window.BULLE_TEL=1</script>
 <script>
 {
-const K={reveil:'Se réveiller',libre:'Danser, être libre',force:'Me renforcer',doux:"M'étirer en douceur",yoga:'Quelques mouvements de yoga',expr:'Exprimer quelque chose',cardio:'Un peu de cardio'};
+const K={reveil:'Échauffement',libre:'Liberté',expr:"M'exprimer",cardio:'Cardio',force:'Me renforcer',yoga:'Yoga',doux:'Étirements'};
 const TILE={reveil:'ta',libre:'tc',force:'tb',doux:'tc',yoga:'ta',expr:'tb',cardio:'ta'};
 // Types proposés quand on demande un autre mouvement
 const TY=[['force','Renforcement'],['cardio','Cardio'],['yoga','Yoga'],['doux','Étirements'],['libre','Danse'],['expr','Expression'],['reveil','Échauffement']];
@@ -235,7 +245,8 @@ const wave=t=>{const x=(t/3600)%1,e=x<.4?x/.4:x<.5?1:x<.9?(.9-x)/.4:0;return e*e
 let last=0;
 function tick(t){requestAnimationFrame(tick);if(still.matches||t-last<30)return;last=t;const e=wave(t);for(const f of anims){const r=f.svg.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight)f(e)}}
 
-const Q=[["bouge","Aujourd'hui, j'ai bougé",[["peu","Presque pas"],["moyen","Un peu"],["bcp","Beaucoup"]]],["energie","Je me sens",[["bas","À plat"],["calme","Tranquille"],["haut","Avec de l'énergie"],["tendu","Avec des tensions"]]]];
+// Pile : 1 à 5. Mouvement du jour : 1 à 10. '' = pas de réponse
+const PILE=['À plat','Petite énergie','Tranquille','Bonne énergie','À fond'];
 const ORD=['libre','expr','cardio','force','yoga','doux'];
 const app=document.getElementById('app'),$=i=>document.getElementById(i),day=()=>new Date().toDateString();
 let S={v:'ask',bouge:'',energie:'',envies:[],sol:false,sid:'',no:[],seen:'',pal:new Date().getHours()>=18||new Date().getHours()<7?'marine':'jour',plan:[],day:day()};
@@ -246,17 +257,18 @@ try{const o=JSON.parse(localStorage.getItem('trois-chansons'));if(o){
   if(o.day===day())S={...S,...o};else{S.sol=!!o.sol;S.pal=o.pal||S.pal;S.seen=o.seen||''}}}catch(e){}
 if(S.v==='week'||S.v==='axel')S.v='ask';
 if(!['jour','marine'].includes(S.pal))S.pal='marine';delete S.mode;
+S.bouge=({peu:2,moyen:5,bcp:9})[S.bouge]??(+S.bouge||'');S.energie=({bas:1,calme:3,haut:5,tendu:''})[S.energie]??(+S.energie||'');
 const save=()=>{try{localStorage.setItem('trois-chansons',JSON.stringify(S))}catch(e){}};
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-const gentle=()=>S.bouge==='bcp'||S.energie==='bas';
+const gentle=()=>S.bouge>=8||S.energie&&S.energie<=2;
 const free=(k,i)=>P[k].map((m,n)=>n).filter(n=>{const f=P[k][n][2]||'';return(S.sol||!f.includes('s'))&&!(f.includes('d')&&(i<2||gentle()))&&!S.plan.some(x=>x[0]===k&&x[1]===n)});
 function draw1(k,i){const n=mix(free(k,i))[0];return n==null?null:[k,n]}
 function compose(){
   let e=ORD.filter(k=>S.envies.includes(k)),a;
-  if(!e.length)e=[mix(gentle()?['doux','yoga']:S.energie==='tendu'?['expr','libre','doux']:['libre','force','yoga','expr'])[0]];
+  if(!e.length)e=[mix(gentle()?['doux','yoga']:['libre','force','yoga','expr','cardio'])[0]];
   if(e.length>=3)a=e.slice(0,3);
   else if(e.length===2)a=['cardio','force'].includes(e[0])?['reveil',...e]:[...e,['yoga','doux'].includes(e[1])?e[1]:'doux'];
-  else a={libre:['libre','libre','doux'],force:['reveil','force',S.energie==='haut'&&!gentle()?'force':'doux'],doux:['doux','doux','yoga'],yoga:['doux','yoga','yoga'],expr:['reveil','expr','doux'],cardio:['reveil','cardio',S.energie==='haut'&&!gentle()?'cardio':'doux']}[e[0]];
+  else a={libre:['libre','libre','doux'],force:['reveil','force',S.energie>=4&&!gentle()?'force':'doux'],doux:['doux','doux','yoga'],yoga:['doux','yoga','yoga'],expr:['reveil','expr','doux'],cardio:['reveil','cardio',S.energie>=4&&!gentle()?'cardio':'doux']}[e[0]];
   S.plan=[];for(const k of a)for(let j=0;j<2;j++){const x=draw1(k,S.plan.length);if(x)S.plan.push(x)}}
 const btn=(a,t,c='',x='')=>`<button id="b-${a.replace(/:/g,'-')}" data-a="${a}" class="${c}" ${x}>${t}</button>`;
 const chip=(a,t,on)=>btn(a,t,'',`aria-pressed="${!!on}"`);
@@ -267,6 +279,7 @@ let pick=null;
 const ask4=i=>`<div class="pick" role="group" aria-label="Type de mouvement"><h3 id="pickt" tabindex="-1">Tu veux quel type de mouvement ?</h3><div class="row">${TY.filter(([k])=>free(k,i).length).map(([k,l])=>btn(`pick:${k}`,l)).join('')}${btn('pick:','Surprends-moi')}</div></div>`;
 function unpick(){app.querySelector('.pick')?.remove();app.querySelectorAll('[aria-expanded=true]').forEach(b=>b.setAttribute('aria-expanded','false'));pick=null}
 function askType(i,host){const same=pick===i;unpick();if(same)return;pick=i;host.insertAdjacentHTML('beforeend',ask4(i==='new'?S.plan.length:i));$(i==='new'?'b-more':'b-swap-'+i).setAttribute('aria-expanded','true');$('pickt').focus({preventScroll:true});host.querySelector('.pick').scrollIntoView({block:'nearest'})}
+const sayB=()=>S.bouge?S.bouge+' sur 10':'',sayE=()=>S.energie?PILE[S.energie-1]:'';
 const V={
 week:()=>{
   const e=inWeek(off),w=days(off),c={},today=iso(new Date()),f=d=>d.toLocaleDateString('fr-FR',{day:'numeric',month:'long'}),mv=new Set();
@@ -279,9 +292,14 @@ week:()=>{
  <h2>Tes mouvements</h2><p>${[...mv].map(m=>{const[k,n]=m.split('-');return P[k][n][0]}).join(' · ')}</p>`
  :`<p class="big">${off===0?"Rien de noté pour l'instant, et c'est très bien. Ton balcon t'attend quand tu veux.":'Rien de noté cette semaine-là, et ce n’est pas grave.'}</p>`)+
  `<div class="row nav">${btn('w:-1','Semaine d\'avant')}${off<0?btn('w:1','Semaine d\'après'):''}</div><div class="row acts">${btn('leave','Retour','go')}</div>${mine?'':'<p class="soft">Pour le moment, ce carnet est gardé sur cet appareil seulement.</p>'}`},
-ask:()=>`${recap()!=null?`<div class="note"><h3>${recap()?'Ta semaine passée est prête':'Ta semaine est prête'}</h3><p class="soft">Un petit regard sur ce que tu as fait.</p>${btn('recap','Voir ma semaine')}</div>`:''}<h1 tabindex="-1">De quoi as-tu besoin aujourd'hui ?</h1><p class="soft">Réponds à ce que tu veux, ou à rien du tout.</p>`+
- Q.map(([k,t,o])=>`<h2>${t}</h2><div class="row">${o.map(([v,l])=>chip(k+':'+v,l,S[k]===v)).join('')}</div>`).join('')+
- `<h2>J'ai envie de</h2><div class="row">${ORD.map(k=>chip('envies:'+k,K[k],S.envies.includes(k))).join('')}</div><p class="soft">Jusqu'à trois envies. Aucune ? Je te surprends.</p>
+ask:()=>`${recap()!=null?`<div class="note"><h3>${recap()?'Ta semaine passée est prête':'Ta semaine est prête'}</h3><p class="soft">Un petit regard sur ce que tu as fait.</p>${btn('recap','Voir ma semaine')}</div>`:''}<h1 tabindex="-1">De quoi as-tu besoin aujourd'hui ?</h1><p class="soft">Réponds à ce que tu veux, ou à rien du tout.</p>
+ <div class="row" id="surp">${btn('surprise',DICE+'Surprends-moi')}</div>
+ <div class="hd"><h2 id="tb">Aujourd'hui, j'ai bougé</h2><output id="vb" for="mvt">${sayB()}</output></div>
+ <input type="range" id="mvt" min="1" max="10" step="1" value="${S.bouge||5}" class="${S.bouge?'':'vide'}" style="--p:${((S.bouge||5)-1)/9}" aria-labelledby="tb" aria-valuetext="${sayB()||'Pas de réponse'}">
+ <div class="ends"><span>Presque pas</span>${btn('nob','Effacer','quiet',S.bouge?'':'hidden')}<span>Beaucoup</span></div>
+ <div class="hd"><h2 id="te">Mon énergie</h2><output id="ve">${sayE()}</output></div>
+ <div id="pile" role="group" aria-labelledby="te">${PILE.map((l,i)=>btn('energie:'+(i+1),'',S.energie>i?'on':'',`aria-label="${l}" aria-pressed="${S.energie===i+1}"`)).join('')}</div>
+ <div class="hd"><h2>J'ai envie de</h2><span>Trois au plus</span></div><div class="row">${ORD.map(k=>chip('envies:'+k,K[k],S.envies.includes(k))).join('')}</div>
  <label for="sol"><input type="checkbox" id="sol" ${S.sol?'checked':''}>Il fait assez chaud pour aller au sol</label>
  <div class="row acts">${btn('compose','Voir mon programme','go')}${TEL?btn('axel','Prévenir Axel : réglage','quiet'):''}</div>`,
 plan:()=>`<h1 tabindex="-1">Ton programme du jour</h1><p class="soft">Dans l'ordre que tu veux, le temps de tes trois chansons. Prends ce qui te parle, laisse le reste.</p>
@@ -314,12 +332,12 @@ doux:['Side stretch','Front of thigh stretch','Calf stretch at the railing','Lon
 yoga:['Tree pose','Warrior II','Mountain pose','Standing half salutation','Downward dog at the railing','Standing cat-cow','Goddess pose','Reverse warrior',"Child's pose"],
 expr:['Punching the air','Stomping the feet','Dropping everything down','Pushing something away','Hugging myself','Making sound','Taking up all the space','Dancing the emotion'],
 cardio:['High knees','Step-out star jacks','Butt kicks','Skater steps','Light jog in place','Imaginary jump rope','Knee to elbow','Mountain climbers at the railing','Squat and reach']};
-const ENQ={bouge:{peu:'barely',moyen:'a little',bcp:'a lot'},energie:{bas:'drained',calme:'calm',haut:'full of energy',tendu:'tense'},envies:{libre:'dance freely',force:'get stronger',doux:'stretch gently',yoga:'do a little yoga',expr:'express something',cardio:'do some cardio'}};
+const ENQ={energie:['','drained','low on energy','calm','energetic','full of energy'],envies:{libre:'dance freely',force:'get stronger',doux:'stretch gently',yoga:'do a little yoga',expr:'express something',cardio:'do some cardio'}};
 const and=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
 function axMake(){
-  const o={app:'Bulle',session:S.sid,day:log[S.sid]?.day||iso(new Date())},mv=did().map(([k,n])=>EN[k][n]),w=ORD.filter(k=>S.envies.includes(k)).map(k=>ENQ.envies[k]),b=ENQ.bouge[S.bouge],f=ENQ.energie[S.energie];
+  const o={app:'Bulle',session:S.sid,day:log[S.sid]?.day||iso(new Date())},mv=did().map(([k,n])=>EN[k][n]),w=ORD.filter(k=>S.envies.includes(k)).map(k=>ENQ.envies[k]),b=S.bouge&&S.bouge+' out of 10',f=ENQ.energie[S.energie];
   if(f)o.feeling=f;if(b)o.moved_before=b;if(w.length)o.wanted_to=w;o.moves=mv;
-  o.message=['I just finished my little movement session.',f&&`Before starting, I felt ${f}.`,b&&`Earlier today I had ${b==="barely"?"barely moved":"moved "+b}.`,w.length&&`I wanted to ${and(w)}.`,`I did: ${mv.join(', ')}.`].filter(Boolean).join(' ');
+  o.message=['I just finished my little movement session.',f&&`Before starting, I felt ${f}.`,b&&`On a scale of 1 to 10, I had already moved about ${S.bouge} today.`,w.length&&`I wanted to ${and(w)}.`,`I did: ${mv.join(', ')}.`].filter(Boolean).join(' ');
   return o}
 // Part tout seul : 20 s après le dernier changement, ou dès qu'on quitte l'écran de fin ou l'app
 let axT=0;
@@ -388,9 +406,13 @@ const A={
   let li=$('prog').children[at];if(!li){li=document.createElement('li');$('prog').append(li)}
   li.innerHTML=card(x,at);anims[at]=live(li,x);$('b-swap-'+at).focus({preventScroll:true});li.scrollIntoView({block:i==='new'?'center':'nearest'})},
  pal(){S.pal=S.pal==='jour'?'marine':'jour';draw()},
- bouge(v){S.bouge=S.bouge===v?'':v;draw()},energie(v){S.energie=S.energie===v?'':v;draw()},
+ nob(){S.bouge='';draw();$('mvt').focus({preventScroll:true})},energie(v){S.energie=S.energie===+v?'':+v;draw()},
+ surprise(){S.envies=[];A.compose()},
  envies(v){S.envies=S.envies.includes(v)?S.envies.filter(x=>x!==v):[...S.envies,v].slice(-3);draw()}};
 app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const[f,...x]=b.dataset.a.split(':'),id=b.id;S.day=day();A[f](...x);if(document.activeElement===document.body)$(id)?.focus({preventScroll:true})});
+// Le curseur se met à jour sans redessiner la page, pour ne pas couper le geste
+const slide=e=>{if(e.target.id!=='mvt')return;const m=e.target;S.day=day();S.bouge=+m.value;m.className='';m.style.setProperty('--p',(m.value-1)/9);m.setAttribute('aria-valuetext',sayB());$('vb').textContent=sayB();$('b-nob').hidden=false;save()};
+app.addEventListener('input',slide);app.addEventListener('click',slide);
 app.addEventListener('change',e=>{if(e.target.id==='sol'){S.sol=e.target.checked;save()}});
 let r='';for(let x=-400;x<=800;x+=22)r+=`<path d="M${x} 186V264"/>`;
 $('rail').innerHTML=r+'<path d="M-400 184H800" stroke-width="9"/>';
